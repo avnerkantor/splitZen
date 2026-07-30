@@ -549,15 +549,26 @@ function renderTri() {
         }
         x += w;
     });
-    // cumulative clock ticks under the bar
-    let cumT = 0;
-    tri.legs.forEach(function (leg) {
+    // Cumulative clock ticks under the bar. Transitions are tiny time
+    // slices, so their ticks land nearly on top of the neighboring
+    // leg's tick; printing every label caused overlapping text. Rule:
+    // a label is printed only if it has enough horizontal room after
+    // the previous printed label AND before the final total (which is
+    // always printed, it's the most important number on the axis).
+    const MIN_LABEL_GAP = 70; // SVG units, comfortably wider than a clock label
+    const endX = CHART_LEFT + chartWidth;
+    let cumT = 0, lastLabelX = -Infinity;
+    tri.legs.forEach(function (leg, idx) {
         cumT += leg.timeSec;
         const tx = CHART_LEFT + chartWidth * (cumT / tri.totalSec);
+        const isLast = idx === tri.legs.length - 1;
         bottomAxis.appendChild(svgEl("line", { class: "grid-line", x1: tx, x2: tx, y1: BAR_TOP + BAR_H, y2: BAR_TOP + BAR_H + 6 }));
-        const lbl = svgEl("text", { class: "axis-label", x: tx, y: VB_H - 8, "text-anchor": "end" });
-        lbl.textContent = fmtClock(cumT);
-        bottomAxis.appendChild(lbl);
+        if (isLast || (tx - lastLabelX >= MIN_LABEL_GAP && endX - tx >= MIN_LABEL_GAP)) {
+            const lbl = svgEl("text", { class: "axis-label", x: tx, y: VB_H - 8, "text-anchor": "end" });
+            lbl.textContent = fmtClock(cumT);
+            bottomAxis.appendChild(lbl);
+            lastLabelX = tx;
+        }
     });
 
     summaryEl.innerHTML = t("total_time") + ": <strong>" + fmtClock(tri.totalSec) + "</strong>";

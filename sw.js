@@ -2,7 +2,7 @@
 // and works fully offline. The app has zero runtime network
 // dependencies, so cache-first is safe. Bump CACHE_NAME on each deploy
 // to invalidate old copies.
-const CACHE_NAME = "splitzen-v3";
+const CACHE_NAME = "splitzen-v4";
 const ASSETS = [
     "./",
     "./index.html",
