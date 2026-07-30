@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Splitzen</title>
+<meta name="description" content="Interactive graph tool for designing a race pacing plan" />
+<meta name="author" content="Avner Kantor" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%83%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0f1c2e" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div id="header">
+        <button type="button" id="langToggle" aria-label="Switch language">עברית</button>
+        <h1>Splitzen <span>Beta 2</span></h1>
+        <h2 data-i18n="tagline">Visualize Your Run</h2>
+        <details id="about">
+            <summary data-i18n="about_summary">What is this, and how do I pick a split shape?</summary>
+            <div class="about-body">
+                <p>Most pace calculators make you fill in a form and hand you back a table. This one works the other way round: you shape the plan directly by dragging the bars, for running, cycling, or swimming, and the numbers update live underneath your hands.</p>
+                <p><strong>Why splits matter:</strong> covering a distance "at the same effort" almost never means the same pace or speed the whole way. Fatigue, hills, heat, currents, and a start-line adrenaline rush all push your natural effort around, and a plan that ignores that tends to fall apart in the second half.</p>
+                <p><strong>Rough guide:</strong></p>
+                <ul>
+                    <li><strong>Even or slightly negative</strong> (a touch faster in the second half) is the safer default for most people, most distances.</li>
+                    <li><strong>Positive splits</strong> (starting faster, easing off) mainly make sense when you expect the back half to be harder anyway, heat, hills, fatigue late on, not as a first choice.</li>
+                    <li><strong>Negative splits</strong> (deliberately speeding up) work best when you're already trained to hold goal effort and conditions are favorable, they're a harder plan to execute than to imagine.</li>
+                </ul>
+                <p>None of this is a guarantee, conditions and fitness on the day matter more than any shape on a chart. Use it to think through a plan, not as a promise of the outcome.</p>
+            </div>
+        </details>
+    </div>
+
+    <div id="layout">
+        <div id="chartCard">
+            <div id="sportTabs" class="sport-tabs">
+                <button type="button" data-sport="running">🏃 <span data-i18n="sport_running">Running</span></button>
+                <button type="button" data-sport="cycling">🚴 <span data-i18n="sport_cycling">Cycling</span></button>
+                <button type="button" data-sport="swimming">🏊 <span data-i18n="sport_swimming">Swimming</span></button>
+                <button type="button" data-sport="triathlon">🏅 <span data-i18n="sport_triathlon">Triathlon</span></button>
+            </div>
+            <svg id="paceChart" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <linearGradient id="barGradient" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#1e5799" />
+                        <stop offset="50%" stop-color="#2989d8" />
+                        <stop offset="100%" stop-color="#7db9e8" />
+                    </linearGradient>
+                    <linearGradient id="barGradientHover" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#2989d8" />
+                        <stop offset="50%" stop-color="#4fa8ea" />
+                        <stop offset="100%" stop-color="#9ecdf5" />
+                    </linearGradient>
+                </defs>
+                <g id="gridGroup"></g>
+                <g id="elevationGroup"></g>
+                <g id="leftAxis"></g>
+                <g id="barsGroup"></g>
+                <g id="overlayGroup"></g>
+                <g id="bottomAxis"></g>
+            </svg>
+        </div>
+
+        <div id="iPanel">
+            <h2 data-i18n="panel_title">Design Panel</h2>
+
+            <div class="control">
+                <label data-i18n="lbl_preset">Preset</label>
+                <div class="pattern-buttons preset-buttons" id="presetButtons">
+                    <button type="button" data-preset-index="0"></button>
+                    <button type="button" data-preset-index="1"></button>
+                    <button type="button" data-preset-index="2"></button>
+                    <button type="button" data-preset-index="3"></button>
+                </div>
+            </div>
+
+            <div id="singleSportControls">
+            <div class="control">
+                <label><span data-i18n="lbl_distance">Distance</span> <span class="val" id="raceVal">10 km</span></label>
+                <input type="range" id="raceRange" min="1" max="42.2" step="0.1" value="10" />
+                <div class="unit-toggle" id="unitToggle">
+                    <button type="button" data-unit="km" class="active">km</button>
+                    <button type="button" data-unit="mi">mi</button>
+                </div>
+            </div>
+
+            <div class="control">
+                <label><span data-i18n="lbl_time_target">Time Target</span> <span class="val" id="timeVal">1:00:00</span></label>
+                <input type="range" id="timeRange" min="600" max="21600" step="10" value="3600" />
+            </div>
+
+            <div class="control">
+                <label><span id="paceLabel">Pace</span> <span data-i18n="lbl_target">Target</span> <span class="val" id="paceVal">6:00 /km</span></label>
+                <input type="range" id="paceRange" min="120" max="900" step="1" value="360" />
+            </div>
+            </div><!-- /singleSportControls -->
+
+            <div id="triControls" style="display:none">
+                <div class="control">
+                    <label><span data-i18n="tri_swim">Swim</span> <span class="val" id="triSwimVal"></span></label>
+                    <input type="range" id="triSwimRange" min="550" max="3600" step="5" />
+                </div>
+                <div class="control">
+                    <label><span data-i18n="tri_bike">Bike</span> <span class="val" id="triBikeVal"></span></label>
+                    <input type="range" id="triBikeRange" min="10" max="52" step="0.5" />
+                </div>
+                <div class="control">
+                    <label><span data-i18n="tri_run">Run</span> <span class="val" id="triRunVal"></span></label>
+                    <input type="range" id="triRunRange" min="159" max="960" step="1" />
+                </div>
+                <div class="control tri-transitions">
+                    <label><span data-i18n="tri_transitions">Transitions (T1 / T2, minutes)</span></label>
+                    <div class="two-btns">
+                        <input type="number" id="triT1" min="0" max="30" step="0.5" value="2" aria-label="T1 minutes" />
+                        <input type="number" id="triT2" min="0" max="30" step="0.5" value="1.5" aria-label="T2 minutes" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="control">
+                <label data-i18n="lbl_profiles">Compare to a profile</label>
+                <div class="profile-buttons" id="profileButtons">
+                    <button type="button" data-profile="elite">
+                        <span class="profile-icon">🥇</span>
+                        <span class="profile-name" data-i18n="prof_olympic">Olympic</span>
+                        <span class="profile-pace" data-profile-pace="elite"></span>
+                    </button>
+                    <button type="button" data-profile="pro">
+                        <span class="profile-icon">💪</span>
+                        <span class="profile-name" data-i18n="prof_pro">Pro</span>
+                        <span class="profile-pace" data-profile-pace="pro"></span>
+                    </button>
+                    <button type="button" data-profile="average">
+                        <span class="profile-icon">🙂</span>
+                        <span class="profile-name" data-i18n="prof_average">Average</span>
+                        <span class="profile-pace" data-profile-pace="average"></span>
+                    </button>
+                </div>
+                <div class="profile-hint" data-i18n="hint_profiles">Tap a profile to set the target for this distance.</div>
+            </div>
+
+            <div id="splitControls">
+            <div class="control">
+                <label><span data-i18n="lbl_splits">Splits</span> <span class="val" id="splitsVal">5</span></label>
+                <input type="range" id="splitsRange" min="1" max="8" step="1" value="3" />
+            </div>
+
+            <div class="control">
+                <label data-i18n="lbl_split_shape">Split shape</label>
+                <div class="pattern-buttons">
+                    <button type="button" data-pattern="negative" data-i18n="pat_negative">Negative</button>
+                    <button type="button" data-pattern="constant" data-i18n="pat_constant">Constant</button>
+                    <button type="button" data-pattern="positive" data-i18n="pat_positive">Positive</button>
+                </div>
+            </div>
+            </div><!-- /splitControls -->
+
+            <div id="summary"></div>
+
+            <details class="export-details" id="elevationDetails">
+                <summary data-i18n="sec_elevation">Course elevation (optional)</summary>
+                <div class="control">
+                    <label data-i18n="lbl_elev">Elevation points, comma-separated (meters)</label>
+                    <textarea id="elevationInput" rows="2" placeholder="e.g. 10, 45, 90, 60, 20, 5" aria-label="Elevation points in meters, comma separated"></textarea>
+                    <div class="two-btns">
+                        <button type="button" id="applyElevationBtn" class="share-btn" data-i18n="btn_show">Show on chart</button>
+                        <button type="button" id="clearElevationBtn" class="share-btn" data-i18n="btn_clear">Clear</button>
+                    </div>
+                    <div class="profile-hint">Sketch your course's shape: each number is a point along the route, spread evenly. Purely visual, it doesn't change any calculation.</div>
+                </div>
+            </details>
+
+            <details class="export-details" id="compareDetails">
+                <summary data-i18n="sec_compare">Compare with your race data</summary>
+                <div class="control">
+                    <label data-i18n="lbl_actual">Paste your split times, one per line</label>
+                    <textarea id="actualInput" rows="3" placeholder="5:52&#10;5:48&#10;5:55&#10;..." aria-label="Actual split times, one per line, mm:ss format"></textarea>
+                    <div class="two-btns">
+                        <button type="button" id="applyActualBtn" class="share-btn" data-i18n="btn_overlay">Overlay on chart</button>
+                        <button type="button" id="clearActualBtn" class="share-btn" data-i18n="btn_clear2">Clear</button>
+                    </div>
+                    <div id="actualStatus"></div>
+                    <div class="profile-hint">Each line is one equal segment of the current distance (e.g. km splits from your watch for a 10K). Everything stays in your browser, nothing is uploaded or saved.</div>
+                </div>
+            </details>
+
+            <details class="export-details">
+                <summary data-i18n="sec_export">Export &amp; share</summary>
+                <div class="control">
+                    <label data-i18n="lbl_plan_text">Plan as text</label>
+                    <textarea id="planSummary" readonly rows="4" aria-label="Plan summary, copyable as text"></textarea>
+                    <button type="button" id="copyPlanBtn" class="share-btn" data-i18n="btn_copy_plan">Copy plan text</button>
+                    <div id="planStatus"></div>
+                </div>
+
+                <div class="control">
+                    <button type="button" id="paceBandBtn" class="share-btn" data-i18n="btn_pace_band">Print pace band</button>
+                    <div class="profile-hint">A compact strip of splits to cut out and tape to your wrist or top tube.</div>
+                </div>
+
+                <div class="control">
+                    <button type="button" id="shareBtn" class="share-btn" data-i18n="btn_share">Copy share link</button>
+                    <input type="text" id="shareLink" readonly aria-label="Shareable link" />
+                    <div id="shareStatus"></div>
+                    <div id="saveStatus"></div>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div id="paceBand" aria-hidden="true"></div>
+
+    <div id="footer">
+        <div>Copyright &copy; <a href="mailto:avnerkantor@gmail.com">Avner Kantor</a> 2013&ndash;2026</div>
+        <div class="footer-links">
+            <a href="https://avnerkantor.com" target="_blank" rel="noopener">avnerkantor.com</a>
+            <span class="footer-sep">·</span>
+            <a id="githubLink" href="#" target="_blank" rel="noopener">Code on GitHub</a>
+        </div>
+    </div>
+
+
+<script src="core.js"></script>
+<script src="sports.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

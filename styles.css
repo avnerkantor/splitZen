@@ -1,0 +1,308 @@
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; }
+
+    body {
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(160deg, #0f1c2e 0%, #16283f 55%, #12314f 100%);
+        min-height: 100vh;
+        padding-bottom: 12px;
+        overflow-x: hidden;
+        color: #e8edf2;
+    }
+
+    #header { padding: 2%; color: #fff; position: relative; }
+    #langToggle {
+        position: absolute;
+        top: 14px;
+        inset-inline-end: 2%;
+        padding: 6px 14px;
+        font-size: 14px;
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 4px;
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+        cursor: pointer;
+    }
+    #langToggle:hover { background: rgba(255,255,255,0.16); }
+    .tri-transitions input[type=number] {
+        flex: 1;
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.9);
+        color: #111;
+        width: 50%;
+    }
+    /* The chart itself always reads left-to-right (time/distance flow),
+       even in RTL page direction. */
+    #chartCard { direction: ltr; }
+    #header h1 {
+        margin: 0;
+        font-size: clamp(22px, 5vw, 36px);
+        color: #fff;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+    }
+    #header h1 span { font-size: 12px; color: #cfe4fa; }
+    #header h2 { margin: 4px 0 0; font-size: clamp(13px, 2.5vw, 18px); font-weight: normal; font-style: italic; color: #cfd8e3; }
+
+    #about {
+        margin-top: 10px;
+        max-width: 640px;
+        font-size: 14px;
+    }
+    #about summary {
+        cursor: pointer;
+        color: #9ecdf5;
+        font-size: 13px;
+        list-style: none;
+    }
+    #about summary::-webkit-details-marker { display: none; }
+    #about summary::before { content: "+ "; color: #6fa8dc; }
+    #about[open] summary::before { content: "\2212 "; }
+    .about-body {
+        margin-top: 8px;
+        padding: 12px 14px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 6px;
+        line-height: 1.5;
+        color: #d8dee6;
+    }
+    .about-body p { margin: 0 0 10px; }
+    .about-body ul { margin: 0 0 10px; padding-left: 20px; }
+    .about-body li { margin-bottom: 6px; }
+
+    .export-details { margin-top: 14px; }
+    .two-btns { display: flex; gap: 6px; }
+    .two-btns .share-btn { flex: 1; }
+    #elevationInput, #actualInput {
+        width: 100%;
+        margin-bottom: 6px;
+        padding: 8px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.9);
+        color: #111;
+        resize: vertical;
+    }
+    #actualStatus { font-size: 12px; margin-top: 4px; min-height: 16px; color: #ffb4a2; }
+    .export-details summary {
+        cursor: pointer;
+        color: #9ecdf5;
+        font-size: 13px;
+        list-style: none;
+    }
+    .export-details summary::-webkit-details-marker { display: none; }
+    .export-details summary::before { content: "+ "; color: #6fa8dc; }
+    .export-details[open] summary::before { content: "\2212 "; }
+    .export-details .control:first-of-type { margin-top: 10px; }
+
+    #layout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 2%;
+        padding: 0 2%;
+    }
+
+    #chartCard {
+        flex: 1 1 65%;
+        min-width: 280px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 6px;
+        padding: 10px;
+    }
+    .sport-tabs {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 12px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 4px;
+        padding: 4px;
+    }
+    .sport-tabs button {
+        flex: 1;
+        padding: 8px 4px;
+        border: none;
+        border-radius: 3px;
+        background: transparent;
+        color: #cfd8e3;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .sport-tabs button.active {
+        background: linear-gradient(to right, #1e5799 0%, #2989d8 50%, #207cca 100%, #7db9e8 100%);
+        color: #000;
+        font-weight: bold;
+    }
+    #paceChart { width: 100%; height: auto; display: block; touch-action: none; }
+    .bar { cursor: ns-resize; stroke: transparent; stroke-width: 2; outline: none; }
+    .bar:hover, .bar.dragging { stroke: #ffd166; }
+    .bar:focus-visible { stroke: #fff; stroke-dasharray: 4 3; }
+    .target-line { stroke: rgba(255,255,255,0.55); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .target-line-label { fill: rgba(255,255,255,0.55); font-size: 11px; }
+    .elevation-area { fill: rgba(255,255,255,0.06); stroke: rgba(255,255,255,0.18); stroke-width: 1; }
+    .actual-line { fill: none; stroke: #ffd166; stroke-width: 2.5; }
+    .actual-legend { fill: #ffd166; font-size: 12px; }
+    .bar-handle { fill: rgba(255,255,255,0.85); }
+    .axis-label { fill: #eee; font-size: 13px; }
+    .bar-label { fill: #fff; font-size: 13px; text-anchor: middle; pointer-events: none; }
+    .grid-line { stroke: rgba(255,255,255,0.15); stroke-width: 1; }
+
+    #iPanel {
+        flex: 1 1 28%;
+        min-width: 240px;
+        padding: 1% 2%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 6px;
+        color: white;
+    }
+    #iPanel h2 { margin-top: 0; font-size: clamp(16px, 3vw, 22px); text-align: center; }
+
+    .control { margin: 14px 0; }
+    .control label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .control label .val { font-weight: bold; }
+    .control input[type=range] {
+        width: 100%;
+        height: 28px; /* generous touch target */
+        accent-color: #2989d8;
+    }
+
+    .pattern-buttons { display: flex; gap: 6px; margin: 10px 0; }
+
+    .profile-buttons { display: flex; gap: 6px; margin: 8px 0 4px; }
+    .profile-buttons button {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 8px 4px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+        cursor: pointer;
+    }
+    .profile-buttons button:hover { background: rgba(255,255,255,0.16); }
+    .profile-icon { font-size: 20px; line-height: 1; }
+    .profile-name { font-size: 12px; }
+    .profile-pace { font-size: 11px; color: #9ecdf5; }
+    .profile-hint { font-size: 11px; color: #aab4c0; margin-bottom: 4px; }
+    .pattern-buttons button {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 13px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: linear-gradient(to bottom, #fff, #e6e6e6);
+        cursor: pointer;
+    }
+    .pattern-buttons button.active {
+        background: linear-gradient(to right, #1e5799 0%, #2989d8 50%, #207cca 100%, #7db9e8 100%);
+        color: #000;
+        border-color: transparent;
+    }
+
+    #summary { margin-top: 16px; font-size: 14px; line-height: 1.6; }
+    #summary .diff-over { color: #ff8080; }
+    #summary .diff-under { color: #9ee493; }
+
+    .unit-toggle { display: flex; gap: 4px; margin-top: 6px; }
+    .unit-toggle button {
+        flex: 1;
+        padding: 4px;
+        font-size: 12px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.15);
+        color: #fff;
+        cursor: pointer;
+    }
+    .unit-toggle button.active {
+        background: #2989d8;
+        border-color: transparent;
+    }
+
+    .share-btn {
+        width: 100%;
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: linear-gradient(to bottom, #fff, #e6e6e6);
+        cursor: pointer;
+        margin-top: 4px;
+    }
+    #shareLink {
+        width: 100%;
+        margin-top: 8px;
+        padding: 6px;
+        font-size: 12px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.85);
+        display: none;
+    }
+    #planSummary {
+        width: 100%;
+        margin-bottom: 6px;
+        padding: 8px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.9);
+        color: #111;
+        resize: vertical;
+    }
+    #shareStatus, #saveStatus, #planStatus {
+        font-size: 12px;
+        margin-top: 4px;
+        min-height: 16px;
+        color: #9ee493;
+    }
+
+    #footer {
+        width: 100%;
+        margin-top: 24px;
+        padding: 10px 2%;
+        font-size: clamp(11px, 2vw, 16px);
+        color: white;
+        background: rgba(0,0,0,0.35);
+        line-height: 1.4;
+    }
+    #footer a { color: #9ecdf5; }
+    .footer-sep { margin: 0 6px; color: rgba(255,255,255,0.4); }
+
+    /* Pace band: hidden on screen, becomes the only visible content
+       when printing (triggered by the Print pace band button). */
+    #paceBand { display: none; }
+
+    @media print {
+        body > *:not(#paceBand) { display: none !important; }
+        body { background: #fff; padding: 0; }
+        #paceBand {
+            display: block;
+            color: #000;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px;
+            width: fit-content;
+            border: 1px dashed #999; /* the cut line */
+            padding: 6px 10px;
+        }
+        #paceBand h4 { margin: 0 0 4px; font-size: 12px; }
+        #paceBand table { border-collapse: collapse; }
+        #paceBand td, #paceBand th { border: 1px solid #ccc; padding: 2px 6px; text-align: right; }
+        #paceBand th { text-align: center; }
+        #paceBand .band-note { margin-top: 4px; font-size: 9px; color: #666; }
+    }
+
+    @media (max-width: 900px) {
+        #chartCard, #iPanel { flex: 1 1 100%; }
+    }
